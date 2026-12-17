@@ -1,0 +1,10 @@
+analyzer:
+  exclude:
+    - build/**
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # Public SDK surface mirrors the RN SDK naming; a few generics are
+    # intentionally left permissive to keep the wire-building code readable.
+    avoid_dynamic_calls: false

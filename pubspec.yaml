@@ -1,0 +1,25 @@
+name: ego_pixel_sdk
+description: >-
+  Dart/Flutter port of the external-tracking SDK. Sends Shopify storefront
+  events (Meta CAPI + TikTok) through the external-tracking API, wire-compatible
+  with the React Native SDK.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.8.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.0
+  timezone: ^0.10.0
+  package_info_plus: ^8.0.0
+  http: ^1.0.0
+  meta: ^1.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
