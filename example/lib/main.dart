@@ -8,16 +8,6 @@ const sampleVariantId = '48831711674596';
 const sampleProductId = '9017275646180';
 const samplePrice = 19.99;
 const sampleName = 'Test product';
-const sampleTags = ['new', 'variant'];
-
-LineItem get sampleLine => LineItem(
-      variantId: sampleVariantId,
-      productId: sampleProductId,
-      quantity: 1,
-      price: samplePrice,
-      name: sampleName,
-      tags: sampleTags,
-    );
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -274,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       checkoutToken: ckToken,
                       value: samplePrice,
                       currency: 'USD',
-                      items: [sampleLine],
+                      items: [_fieldLine],
                     )),
                   ),
                 ),
@@ -286,7 +276,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       checkoutToken: ckToken,
                       value: samplePrice,
                       currency: 'USD',
-                      items: [sampleLine],
+                      items: [_fieldLine],
                     )),
                   ),
                 ),
@@ -307,7 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       orderId: orderIdCtrl.text.trim(),
                       value: samplePrice,
                       currency: 'USD',
-                      items: [sampleLine],
+                      items: [_fieldLine],
                     )),
                   ),
                 ),
