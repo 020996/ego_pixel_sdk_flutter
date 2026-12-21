@@ -6,7 +6,7 @@ void main() {
     const probe = DeviceProbe(
       isAndroid: false,
       osVersion: '17.4',
-      androidModel: '',
+      model: 'iPhone16,2',
       physicalWidth: 1179,
       physicalHeight: 2556,
       pixelRatio: 3,
@@ -25,9 +25,9 @@ void main() {
 
     expect(d.os, 'ios');
     expect(d.extinfo, [
-      'i2', 'com.shop.app', '2.3.0', '2.3.0 (45)', '17.4', '', 'en_US',
-      'EST', '', '1179', '2556', '3', '', '', '', 'America/New_York',
+      'i2', 'com.shop.app', '2.3.0', '2.3.0 (45)', '17.4', 'iPhone16,2',
+      'en_US', 'EST', '', '1179', '2556', '3', '', '', '', 'America/New_York',
     ]);
-    expect(d.userAgent, 'ShopApp/2.3.0 (iOS 17.4)');
+    expect(d.userAgent, 'ShopApp/2.3.0 (iOS 17.4; iPhone16,2)');
   });
 }

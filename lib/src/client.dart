@@ -52,15 +52,15 @@ class ExternalTracking {
         : TrackingEnv.dev;
     _sender = options.httpSender ?? _defaultSender;
     _storage = options.storage;
-    _device = readDevice(
-      options.app,
-      deviceModel: options.deviceModel,
-      probe: DeviceProbe.current(),
-    );
     _config = null;
     _configAt = 0;
     _stopped = !_tokenRe.hasMatch(options.token);
     _ready = () async {
+      _device = readDevice(
+        options.app,
+        deviceModel: options.deviceModel,
+        probe: await DeviceProbe.create(),
+      );
       _anonId = await _loadAnonId();
       if (!_stopped) await _getConfig();
     }();

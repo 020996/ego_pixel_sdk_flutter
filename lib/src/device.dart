@@ -5,15 +5,18 @@
 import 'dart:io' as io;
 import 'dart:ui' as ui;
 
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+
 import 'types.dart';
 
 /// OS / version / screen / locale / timezone values `readDevice` needs. In
-/// tests, build one by hand; in production, use [DeviceProbe.current].
+/// tests, build one by hand; in production, use [DeviceProbe.create].
 class DeviceProbe {
   const DeviceProbe({
     required this.isAndroid,
     required this.osVersion,
-    required this.androidModel,
+    required this.model,
     required this.physicalWidth,
     required this.physicalHeight,
     required this.pixelRatio,
@@ -22,12 +25,47 @@ class DeviceProbe {
     required this.timeZone,
   });
 
-  /// Best-effort probe from `dart:io` / `dart:ui`.
-  ///
-  /// ponytail: tzAbbr/timeZone are the device's abbreviated zone, not an IANA
-  /// name — the app normally passes the shop's IANA zone in config, so the
-  /// device zone is only a fallback. Inject a probe with a real IANA zone (e.g.
-  /// via flutter_timezone) if the fallback must be exact.
+  /// Plugin-backed probe: real model, clean OS version, IANA timezone (the
+  /// values Meta `extinfo` wants). Each falls back to [current] if its plugin throws.
+  static Future<DeviceProbe> create() async {
+    final base = DeviceProbe.current();
+    var osVersion = base.osVersion;
+    var model = '';
+    try {
+      final info = DeviceInfoPlugin();
+      if (base.isAndroid) {
+        final a = await info.androidInfo;
+        osVersion = a.version.release;
+        model = a.model;
+      } else {
+        final i = await info.iosInfo;
+        osVersion = i.systemVersion;
+        model = i.utsname.machine;
+      }
+    } catch (_) {
+      osVersion = base.osVersion;
+    }
+    var iana = base.timeZone;
+    try {
+      iana = await FlutterTimezone.getLocalTimezone();
+    } catch (_) {
+      iana = base.timeZone;
+    }
+    return DeviceProbe(
+      isAndroid: base.isAndroid,
+      osVersion: osVersion,
+      model: model,
+      physicalWidth: base.physicalWidth,
+      physicalHeight: base.physicalHeight,
+      pixelRatio: base.pixelRatio,
+      locale: base.locale,
+      tzAbbr: base.tzAbbr,
+      timeZone: iana,
+    );
+  }
+
+  /// Sync `dart:io`/`dart:ui` best-effort probe: fallback for [create] and the
+  /// base tests build. Model '' and timezone is the device zone, not IANA.
   factory DeviceProbe.current() {
     final dispatcher = ui.PlatformDispatcher.instance;
     final view = dispatcher.implicitView;
@@ -40,8 +78,8 @@ class DeviceProbe {
     final zoneName = DateTime.now().timeZoneName;
     return DeviceProbe(
       isAndroid: io.Platform.isAndroid,
-      osVersion: io.Platform.operatingSystemVersion,
-      androidModel: '',
+      osVersion: _osVersionNumber(io.Platform.operatingSystemVersion),
+      model: '',
       physicalWidth: size.width.round(),
       physicalHeight: size.height.round(),
       pixelRatio: ratio,
@@ -54,8 +92,8 @@ class DeviceProbe {
   final bool isAndroid;
   final String osVersion;
 
-  /// Device model, Android only ('' on iOS unless [deviceModel] overrides).
-  final String androidModel;
+  /// Device model, e.g. `Pixel 8` / `iPhone16,2`. '' when unavailable.
+  final String model;
   final int physicalWidth;
   final int physicalHeight;
   final num pixelRatio;
@@ -77,7 +115,7 @@ DeviceInfo readDevice(
   required DeviceProbe probe,
 }) {
   final android = probe.isAndroid;
-  final model = deviceModel ?? (android ? probe.androidModel : '');
+  final model = deviceModel ?? probe.model;
   return DeviceInfo(
     os: android ? 'android' : 'ios',
     extinfo: [
@@ -105,3 +143,10 @@ DeviceInfo readDevice(
 
 String _ratioStr(num r) =>
     r == r.roundToDouble() ? r.toInt().toString() : r.toString();
+
+/// Extracts the numeric version from a verbose OS string, e.g. iOS's
+/// "Version 26.5 (Build 23F77)" -> "26.5". Returns the input if no number.
+String _osVersionNumber(String raw) {
+  final m = RegExp(r'\d+(\.\d+)*').firstMatch(raw);
+  return m?.group(0) ?? raw;
+}
