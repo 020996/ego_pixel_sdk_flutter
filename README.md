@@ -14,7 +14,6 @@ final tracking = ExternalTracking();
 
 await tracking.init(InitOptions(
   token: 'ext_...............................', // ext_ + 32 chars
-  env: 'dev',                                   // or a TrackingEnv(configBaseUrl, eventsUrl)
   app: AppInfo(packageName: 'com.shop.app', version: '2.3.0', build: '45'),
   // Optional. Without storage a new anon id is generated each launch.
   // storage: myKeyValueStorage,

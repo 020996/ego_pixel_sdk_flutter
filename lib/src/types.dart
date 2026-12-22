@@ -280,25 +280,23 @@ typedef HttpSender = Future<HttpReply> Function(
   String? body,
 });
 
-/// Endpoint pair. Pass the string `'dev'` to [InitOptions.env] for the built-in
-/// dev endpoints, or a [TrackingEnv] for custom URLs.
+/// Production endpoint pair the client always uses.
 class TrackingEnv {
   const TrackingEnv({required this.configBaseUrl, required this.eventsUrl});
 
   final String configBaseUrl;
   final String eventsUrl;
 
-  static const dev = TrackingEnv(
-    configBaseUrl: 'https://dev-api.opusecom.co',
+  static const prod = TrackingEnv(
+    configBaseUrl: 'https://api.pixel.egohub.co',
     eventsUrl:
-        'https://h1t6l4bwkk.execute-api.us-east-1.amazonaws.com/dev/external-tracking',
+        'https://v9b7f0nr2l.execute-api.us-east-1.amazonaws.com/prod/external-tracking',
   );
 }
 
 class InitOptions {
   const InitOptions({
     required this.token,
-    this.env = 'dev',
     required this.app,
     this.storage,
     this.httpSender,
@@ -308,9 +306,6 @@ class InitOptions {
 
   /// ext_... token from the pixel app -> External tracking -> SDK token.
   final String token;
-
-  /// `'dev'` for the built-in dev endpoints, or a [TrackingEnv].
-  final Object env;
   final AppInfo app;
 
   /// Persists the install ID (anon_id). Without it a new ID is made every launch.

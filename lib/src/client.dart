@@ -25,7 +25,7 @@ class ExternalTracking {
   final _rand = Random();
 
   InitOptions? _opts;
-  TrackingEnv _urls = TrackingEnv.dev;
+  final TrackingEnv _urls = TrackingEnv.prod;
   HttpSender _sender = _defaultSender;
   KeyValueStorage? _storage;
   late DeviceInfo _device;
@@ -47,9 +47,6 @@ class ExternalTracking {
   /// Call once at app start. Loads the install ID and the pixel config.
   Future<void> init(InitOptions options) {
     _opts = options;
-    _urls = options.env is TrackingEnv
-        ? options.env as TrackingEnv
-        : TrackingEnv.dev;
     _sender = options.httpSender ?? _defaultSender;
     _storage = options.storage;
     _config = null;
